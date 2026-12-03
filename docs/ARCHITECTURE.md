@@ -59,6 +59,46 @@
 - `/api/generate-answer` - генерация ответа на вопрос
 - `/api/health` - проверка состояния сервисов
 
+Сборка приложения находится в `backend/api/server.py`: фабрика `create_app()` создаёт
+сервисы, подключает маршруты и CORS. У каждого экземпляра приложения свои сервисы.
+
+Код backend сгруппирован по ответственности:
+
+```text
+backend/
+├── api/          # Контроллер, схемы, ограничения запросов и сборка приложения
+├── services/     # Whisper, транскрипция, Qwen, embeddings и разбиение контекста
+├── managers/      # Доступ к Ollama и управление моделью Whisper
+└── config.py     # Настройки моделей и инфраструктуры
+```
+
+| Класс | Ответственность |
+|---|---|
+| `InterviewController` | HTTP-маршруты и передача данных сервисам |
+| `QuestionRequest` | Валидация текста вопроса, языка и контекста |
+| `TranscriptionService` | Чтение и закрытие загрузки, проверка размера, запуск распознавания |
+| `WhisperManager` | Загрузка модели под блокировкой, повторная попытка после сбоя, состояние и сброс ссылки на модель |
+| `WhisperService` | Распознавание аудио средствами faster-whisper |
+| `OllamaManager` | HTTP-запросы к Ollama, таймауты, статусы ошибок и проверка доступности модели |
+| `QwenService` | Подготовка сообщений и проверка сгенерированного ответа |
+| `EmbeddingService` | Получение и проверка векторов, ранжирование фрагментов контекста |
+| `ChunkService` | Разбиение контекста на фрагменты ограниченного размера |
+
+`WhisperManager` находится в `backend/managers/whisper_manager.py`.
+Жизненным циклом приложения управляет `lifespan()` в `backend/api/server.py`:
+при запуске вызывает загрузку модели, при остановке — `release()` менеджера.
+`TranscriptionService` отвечает за обработку аудиофайла и вызов распознавания.
+
+HTTP-ошибки передаются через стандартный `fastapi.HTTPException` со статусами
+из `http.HTTPStatus`, например `HTTPStatus.SERVICE_UNAVAILABLE`. Собственных классов
+HTTP-ошибок нет. `HTTPStatus` задаёт код ответа, а `HTTPException` передаёт его FastAPI.
+
+Константы в `backend/config.py` отражают смысл и единицы измерения:
+`QWEN_REQUEST_TIMEOUT_SECONDS`, `CONTEXT_CHUNK_SIZE_CHARACTERS`.
+Ограничения входных данных (`MAX_QUESTION_LENGTH_CHARACTERS`,
+`MAX_CONTEXT_LENGTH_CHARACTERS`, `MAX_LANGUAGE_CODE_LENGTH`, `MAX_AUDIO_UPLOAD_BYTES`)
+находятся в `backend/api/limits.py`. Имена переменных окружения в `.env` сохранены.
+
 **STT Service (Whisper)**
 - Модель: faster-whisper (base)
 - Поддержка русского и английского
@@ -69,8 +109,8 @@
 - Генерация структурированных ответов
 - Контекстное понимание вопросов
 
-**Embedding / RAG** (`backend/models/embedding_service.py`)
-- Реализованы разбиение текста, получение embeddings через Ollama и выбор похожих фрагментов.
+**Embedding / RAG** (`backend/services/embedding_service.py`)
+- `ChunkService` разбивает текст, `EmbeddingService` получает embeddings через `OllamaManager` и выбирает похожие фрагменты.
 - Контекст опыта сохраняется в настройках расширения и отправляется вместе с вопросом. Backend выбирает релевантные фрагменты и передаёт их Qwen.
 - Если фрагментов не больше `RAG_TOP_K`, используются все без запроса embeddings. При ошибке embeddings API возвращает ошибку, а не скрывает её.
 
@@ -96,9 +136,21 @@
 
 ## Технические детали
 
+### Проверка backend
+
+Автономные тесты embedding/RAG используют `httpx.MockTransport`, без скачивания Whisper:
+
+```bash
+python -m unittest discover -s tests -p test_embedding.py -v
+```
+
+Команда также включает проверки настоящей embedding-модели; они пропускаются,
+если Ollama недоступна. Тесты `test_qwen.py` и `test_whisper.py` требуют запущенного
+backend с загруженными моделями.
+
 ### Производительность
 - Время и потребление памяти зависят от оборудования, моделей и длины записи; измеренных гарантий в проекте нет.
-- Файл аудио ограничен настройкой `MAX_AUDIO_BYTES` (10 МиБ по умолчанию); это не ограничение длительности записи.
+- Файл аудио ограничен константой `MAX_AUDIO_UPLOAD_BYTES` в `backend/api/limits.py` (10 МиБ); это не ограничение длительности записи.
 
 ### Безопасность
 - Все данные обрабатываются локально

@@ -5,6 +5,8 @@ import io
 
 from faster_whisper import WhisperModel
 
+from backend.config import MIN_SILENCE_DURATION_MILLISECONDS, TRANSCRIPTION_BEAM_SIZE
+
 
 class WhisperService:
     def __init__(self, model_size, device, compute_type):
@@ -40,9 +42,9 @@ class WhisperService:
         segments, info = self.model.transcribe(
             io.BytesIO(audio_data),
             language=language,
-            beam_size=5,
+            beam_size=TRANSCRIPTION_BEAM_SIZE,
             vad_filter=True,  # Voice Activity Detection
-            vad_parameters=dict(min_silence_duration_ms=500)
+            vad_parameters=dict(min_silence_duration_ms=MIN_SILENCE_DURATION_MILLISECONDS)
         )
 
         # segments — генератор: распознавание идёт по мере итерации

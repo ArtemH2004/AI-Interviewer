@@ -61,8 +61,8 @@ if errorlevel 1 exit /b 1
 rem Читаем имена моделей с тем же приоритетом настроек, что и backend.
 set "SETUP_QWEN_MODEL="
 set "SETUP_EMBEDDING_MODEL="
-for /f "delims=" %%i in ('python -c "from backend.models.config import QWEN_MODEL; print(QWEN_MODEL)"') do set "SETUP_QWEN_MODEL=%%i"
-for /f "delims=" %%i in ('python -c "from backend.models.config import EMBEDDING_MODEL; print(EMBEDDING_MODEL)"') do set "SETUP_EMBEDDING_MODEL=%%i"
+for /f "delims=" %%i in ('python -c "from backend.config import QWEN_MODEL_NAME; print(QWEN_MODEL_NAME)"') do set "SETUP_QWEN_MODEL=%%i"
+for /f "delims=" %%i in ('python -c "from backend.config import EMBEDDING_MODEL_NAME; print(EMBEDDING_MODEL_NAME)"') do set "SETUP_EMBEDDING_MODEL=%%i"
 if not defined SETUP_QWEN_MODEL exit /b 1
 if not defined SETUP_EMBEDDING_MODEL exit /b 1
 rem Загружаем модели в локальную Ollama.
