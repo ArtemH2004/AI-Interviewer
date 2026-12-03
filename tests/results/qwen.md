@@ -1,6 +1,6 @@
 # Qwen
 
-Тестов: 2; ошибок: 0; пропущено: 0; время: 56.5 с
+Тестов: 2; ошибок: 0; пропущено: 0; время: 55.2 с
 
 ## test_blank_question_is_rejected (test_qwen.QwenIntegrationTests.test_blank_question_is_rejected)
 
@@ -15,47 +15,49 @@
 
 ### Вопрос: Чем список отличается от кортежа в Python?
 
-В Python список и кортеж отличаются тем, что список является изменяемым (mutable), а кортеж — неизменяемым (immutable). 
+В Python список и кортеж отличаются тем, что список изменяем (mutable), а кортеж — неизменяем (immutable).
 
-**Пример:**  
-Список:  
+Пример:
+Список:
 ```python
 my_list = [1, 2, 3]
-my_list[0] = 10  # Меняем значение
+my_list[0] = 10  # Изменяется
 ```
 
-Кортеж:  
+Кортеж:
 ```python
 my_tuple = (1, 2, 3)
-# my_tuple[0] = 10  # Ошибка: нельзя изменить кортеж
+my_tuple[0] = 10  # Ошибка! Не возможно
 ```
-
-**Заметка:** Детали работы кандидата не предоставлены, поэтому ответ основан только на общепринятых фактах Python.
 
 ### Вопрос: Что такое индекс в базе данных и когда он замедляет работу?
 
-Индекс в базе данных — это структура, которая ускоряет поиск данных. Он создается на колонке или колонках таблицы и хранится отдельно. Индексы уменьшают время выполнения операций выборки и обновления, но они также увеличивают использование памяти и время записи.
+Индекс в базе данных — это структура, которая ускоряет поиск данных. Он создается на колонке или колонках таблицы и позволяет быстрее находить информацию по определенным критериям. Индексы уменьшают время выполнения операций выборки, но они также увеличивают время вставки и удаления данных, так как требуют дополнительной памяти и времени.
 
-Пример: Если вы часто выполняете поиск по колонке "имя" в таблице сотрудников, создайте индекс на этой колонке. Это ускорит поиск, но если данные в этой колонке редко меняются, индекс может стать ненужным и замедлить работу базы данных.
+Пример: Если вы часто выполняете поиски по столбцу "имя" в таблице пользователей, создание индекса на этом столбце ускорит эти операции.
+
+Однако, если индекс становится слишком большим или если данные редко используются, он может замедлить работу базы данных.
 
 ### Вопрос: What is the difference between a process and a thread?
 
-The difference between a process and a thread lies in their scope and level of abstraction:
+The difference between a **process** and a **thread** lies in their scope and level of abstraction:
 
-- **Process**: A process is a program in execution. It includes the program's code, data, and system resources. A process is independent and can be paused, resumed, or terminated. It has a unique process ID (PID) and is the basic unit of execution in an operating system.
+- **Process**:
+  A process is an instance of a program in execution. It includes the program's code, data, and system resources. A process is a separate entity from other processes, and it can contain multiple threads.
 
-- **Thread**: A thread is a lightweight unit of execution within a process. It shares the process's resources, such as memory and file descriptors, and is managed by the operating system. Threads allow for concurrent execution within a single process, enabling parallelism and improved performance.
+- **Thread**:
+  A thread is a lightweight subset of a process. It is a sequence of instructions that can be executed within a process. Threads share the same memory space as the process, allowing for efficient communication and resource sharing.
 
-**Example**:  
-A web server might have multiple threads to handle different client requests simultaneously, while the server process as a whole manages the threads, resources, and overall execution.
+**Example**:
+If you have a program that runs multiple tasks (like sorting and searching), each task can be a separate thread of the same process. The process is the overall program, and the threads are the individual tasks.
 
 ### Вопрос: Explain REST API in simple terms.
 
-REST API refers to an application programming interface (API) that uses the Representational State Transfer (REST) architectural style. It is stateless, client-server, cache-friendly, and uses standard HTTP methods (GET, POST, PUT, DELETE) to interact with resources.
+REST API refers to an application programming interface (API) that uses the Representational State Transfer (REST) architectural style. It is based on standard HTTP methods (GET, POST, PUT, DELETE) and follows a stateless design, where each request from a client to a server contains all the information needed to understand and process the request.
 
-**Example:**  
-A user can retrieve a user's profile by sending a GET request to `/users/123`, and update their information by sending a PUT request to `/users/123`.
+**Example:**
+A user wants to retrieve a user's profile. The server uses the GET method, and the URL specifies the user's ID. The server returns the user's data in the response, and the client does not need to maintain any session state.
 
-**Note:** The candidate's context does not provide specific details about the candidate's experience or knowledge, so the answer is based on general knowledge of REST API concepts.
+**Note:** The candidate's response should be concise, accurate, and based on the information provided. If additional details are missing, they should be acknowledged.
 
 

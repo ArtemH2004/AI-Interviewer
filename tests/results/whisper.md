@@ -1,6 +1,6 @@
 # Whisper
 
-Тестов: 1; ошибок: 0; пропущено: 0; время: 3.8 с
+Тестов: 1; ошибок: 0; пропущено: 0; время: 3.9 с
 
 ## test_transcription (test_whisper.WhisperIntegrationTests.test_transcription)
 

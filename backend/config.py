@@ -1,0 +1,22 @@
+"""Model and infrastructure settings from .env and process environment."""
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
+
+WHISPER_MODEL_NAME = os.environ["WHISPER_MODEL"]
+WHISPER_DEVICE = os.environ["WHISPER_DEVICE"]
+WHISPER_COMPUTE_TYPE = os.environ["WHISPER_COMPUTE_TYPE"]
+
+OLLAMA_BASE_URL = os.environ["OLLAMA_BASE_URL"].rstrip("/")
+QWEN_MODEL_NAME = os.environ["QWEN_MODEL"]
+QWEN_REQUEST_TIMEOUT_SECONDS = float(os.environ["QWEN_TIMEOUT"])
+EMBEDDING_MODEL_NAME = os.environ["EMBEDDING_MODEL"]
+EMBEDDING_REQUEST_TIMEOUT_SECONDS = float(os.environ["EMBEDDING_TIMEOUT"])
+CONTEXT_CHUNK_SIZE_CHARACTERS = int(os.environ["RAG_CHUNK_SIZE"])
+RETRIEVED_CONTEXT_CHUNK_COUNT = int(os.environ["RAG_TOP_K"])
+MODEL_HEALTH_TIMEOUT_SECONDS = 3.0
+ANSWER_TEMPERATURE = 0.4
+MAX_ANSWER_TOKENS = 1024
+TRANSCRIPTION_BEAM_SIZE = 5
+MIN_SILENCE_DURATION_MILLISECONDS = 500
