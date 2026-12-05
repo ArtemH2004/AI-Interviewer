@@ -1,6 +1,13 @@
 """HTTP routes delegating to model services."""
 from fastapi import APIRouter, File, UploadFile
 
+from backend.constants import (
+    GENERATE_ANSWER_ENDPOINT,
+    HEALTH_ENDPOINT,
+    STATUS_HEALTHY,
+    TRANSCRIBE_ENDPOINT,
+)
+
 from backend.config import EMBEDDING_MODEL_NAME, QWEN_MODEL_NAME, WHISPER_MODEL_NAME
 from backend.services.embedding_service import EmbeddingService
 from backend.services.qwen_service import QwenService
@@ -15,9 +22,9 @@ class InterviewController:
         self.qwen = qwen
         self.embedding = embedding
         self.router = APIRouter()
-        self.router.add_api_route("/api/transcribe", self.transcribe_audio, methods=["POST"])
-        self.router.add_api_route("/api/generate-answer", self.generate_answer, methods=["POST"])
-        self.router.add_api_route("/api/health", self.health_check, methods=["GET"])
+        self.router.add_api_route(TRANSCRIBE_ENDPOINT, self.transcribe_audio, methods=["POST"])
+        self.router.add_api_route(GENERATE_ANSWER_ENDPOINT, self.generate_answer, methods=["POST"])
+        self.router.add_api_route(HEALTH_ENDPOINT, self.health_check, methods=["GET"])
 
     async def transcribe_audio(self, audio: UploadFile = File(...)) -> dict:
         return await self.transcription.transcribe(audio)
@@ -28,7 +35,7 @@ class InterviewController:
 
     async def health_check(self) -> dict:
         return {
-            "status": "healthy",
+            "status": STATUS_HEALTHY,
             "models": {
                 "whisper": self.transcription.models.status,
                 "qwen": await self.qwen.health(),
