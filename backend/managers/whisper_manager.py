@@ -2,6 +2,12 @@
 import logging
 from threading import Lock
 
+from backend.constants import (
+    STATUS_LOADED,
+    STATUS_NOT_LOADED,
+    WHISPER_LOAD_ERROR_MESSAGE,
+)
+
 from backend.config import WHISPER_COMPUTE_TYPE, WHISPER_DEVICE, WHISPER_MODEL_NAME
 
 from backend.services.whisper_service import WhisperService
@@ -21,7 +27,7 @@ class WhisperManager:
                 try:
                     self.service = WhisperService(WHISPER_MODEL_NAME, WHISPER_DEVICE, WHISPER_COMPUTE_TYPE)
                 except Exception:
-                    logger.exception("Whisper model could not be loaded")
+                    logger.exception(WHISPER_LOAD_ERROR_MESSAGE)
             return self.service
 
     def release(self) -> None:
@@ -31,4 +37,4 @@ class WhisperManager:
 
     @property
     def status(self) -> str:
-        return "loaded" if self.service is not None else "not_loaded"
+        return STATUS_LOADED if self.service is not None else STATUS_NOT_LOADED

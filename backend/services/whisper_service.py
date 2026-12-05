@@ -5,7 +5,12 @@ import io
 
 from faster_whisper import WhisperModel
 
-from backend.config import MIN_SILENCE_DURATION_MILLISECONDS, TRANSCRIPTION_BEAM_SIZE
+from backend.config import (
+    MIN_SILENCE_DURATION_MILLISECONDS,
+    TRANSCRIPTION_BEAM_SIZE,
+    TRANSCRIPTION_VAD_ENABLED,
+)
+from backend.constants import WHISPER_LOADED_MESSAGE, WHISPER_LOADING_MESSAGE_TEMPLATE
 
 
 class WhisperService:
@@ -18,13 +23,15 @@ class WhisperService:
             device: cpu, cuda или auto
             compute_type: int8, float16, float32 или default
         """
-        print(f"Загрузка Whisper модели: {model_size} ({device}, {compute_type})")
+        print(WHISPER_LOADING_MESSAGE_TEMPLATE.format(
+            model_size=model_size, device=device, compute_type=compute_type,
+        ))
         self.model = WhisperModel(
             model_size,
             device=device,
             compute_type=compute_type,
         )
-        print("Whisper модель загружена успешно")
+        print(WHISPER_LOADED_MESSAGE)
 
     def transcribe(self, audio_data: bytes, language: str = None) -> dict:
         """
@@ -43,7 +50,7 @@ class WhisperService:
             io.BytesIO(audio_data),
             language=language,
             beam_size=TRANSCRIPTION_BEAM_SIZE,
-            vad_filter=True,  # Voice Activity Detection
+            vad_filter=TRANSCRIPTION_VAD_ENABLED,
             vad_parameters=dict(min_silence_duration_ms=MIN_SILENCE_DURATION_MILLISECONDS)
         )
 

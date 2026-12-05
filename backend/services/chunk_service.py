@@ -1,17 +1,22 @@
 """Split candidate context into bounded chunks."""
 import re
 
+from backend.constants import (
+    CHUNK_SIZE_ERROR,
+    SENTENCE_SPLIT_PATTERN,
+)
+
 from backend.config import CONTEXT_CHUNK_SIZE_CHARACTERS
 
 
 class ChunkService:
     def __init__(self, chunk_size: int = CONTEXT_CHUNK_SIZE_CHARACTERS):
         if chunk_size <= 0:
-            raise ValueError("Chunk size must be positive")
+            raise ValueError(CHUNK_SIZE_ERROR)
         self.chunk_size = chunk_size
 
     def split(self, text: str) -> list[str]:
-        sentences = [part.strip() for part in re.split(r"(?<=[.!?])\s+|\n+", text) if part.strip()]
+        sentences = [part.strip() for part in re.split(SENTENCE_SPLIT_PATTERN, text) if part.strip()]
         parts = []
         for sentence in sentences:
             parts.extend(self._split_sentence(sentence))
